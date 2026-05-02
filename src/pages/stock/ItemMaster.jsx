@@ -21,13 +21,16 @@ export default function ItemMaster() {
     location: "Main Warehouse",
     status: "Active",
     description: "",
-    variants: [{ variantName: "", conversionFactor: 1, variantUnit: "", variantPrice: "" }]
+    image: "",
+    imageFile: null,
+    variants: [{ variantName: "", conversionFactor: 1, variantUnit: "", variantPrice: "", variantImage: "" }]
   });
 
   const [editId, setEditId] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
+  const [imagePreview, setImagePreview] = useState(null);
 
   const categories = ["Electronics", "Furniture", "Clothing", "Food & Beverage", "Raw Material", "Finished Goods", "Spare Parts", "Tools", "Stationery", "Other"];
   const brands = ["Samsung", "Apple", "LG", "Sony", "Boat", "Nike", "Adidas", "Puma", "Local", "Generic", "Other"];
@@ -48,6 +51,31 @@ export default function ItemMaster() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result);
+        setForm({ ...form, image: reader.result, imageFile: file });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleVariantImageChange = (index, e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const updatedVariants = [...form.variants];
+        updatedVariants[index].variantImage = reader.result;
+        setForm({ ...form, variants: updatedVariants });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleVariantChange = (index, field, value) => {
     const updatedVariants = [...form.variants];
     updatedVariants[index][field] = value;
@@ -57,7 +85,7 @@ export default function ItemMaster() {
   const addVariant = () => {
     setForm({
       ...form,
-      variants: [...form.variants, { variantName: "", conversionFactor: 1, variantUnit: "", variantPrice: "" }]
+      variants: [...form.variants, { variantName: "", conversionFactor: 1, variantUnit: "", variantPrice: "", variantImage: "" }]
     });
   };
 
@@ -88,6 +116,8 @@ export default function ItemMaster() {
       totalStockValue: (parseFloat(form.openingStock) || 0) * (parseFloat(form.cost) || 0)
     };
 
+    delete newItem.imageFile;
+
     if (editId !== null) {
       const updated = items.map(item => item.id === editId ? newItem : item);
       setItems(updated);
@@ -98,6 +128,7 @@ export default function ItemMaster() {
 
     resetForm();
     setShowForm(false);
+    alert("Item saved successfully!");
   };
 
   const resetForm = () => {
@@ -119,12 +150,16 @@ export default function ItemMaster() {
       location: "Main Warehouse",
       status: "Active",
       description: "",
-      variants: [{ variantName: "", conversionFactor: 1, variantUnit: "", variantPrice: "" }]
+      image: "",
+      imageFile: null,
+      variants: [{ variantName: "", conversionFactor: 1, variantUnit: "", variantPrice: "", variantImage: "" }]
     });
+    setImagePreview(null);
   };
 
   const handleEdit = (item) => {
     setForm(item);
+    setImagePreview(item.image || null);
     setEditId(item.id);
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -155,10 +190,27 @@ export default function ItemMaster() {
     return matchesSearch && matchesCategory;
   });
 
-  // Summary stats
   const totalItems = items.length;
   const totalStockValue = items.reduce((sum, item) => sum + ((parseFloat(item.cost) || 0) * (parseFloat(item.openingStock) || 0)), 0);
   const lowStockItems = items.filter(item => (parseFloat(item.openingStock) || 0) <= (parseFloat(item.reorderLevel) || 0)).length;
+
+  const inputStyle = {
+    width: '100%',
+    padding: '12px 16px',
+    border: '2px solid #e2e8f0',
+    borderRadius: '12px',
+    fontSize: '14px',
+    transition: 'all 0.2s',
+    outline: 'none'
+  };
+
+  const labelStyle = {
+    fontWeight: '600',
+    marginBottom: '8px',
+    display: 'block',
+    color: '#334155',
+    fontSize: '13px'
+  };
 
   return (
     <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
@@ -168,7 +220,7 @@ export default function ItemMaster() {
           <h1 style={{ fontSize: '28px', fontWeight: '700', background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: 0 }}>
             <i className="fas fa-boxes" style={{ marginRight: '10px' }}></i> Item Master
           </h1>
-          <p style={{ color: '#64748b', marginTop: '4px', fontSize: '14px' }}>Manage your products, inventory, and variants</p>
+          <p style={{ color: '#64748b', marginTop: '4px', fontSize: '14px' }}>Manage your products, inventory, and variants with images</p>
         </div>
         <button 
           onClick={() => { resetForm(); setEditId(null); setShowForm(!showForm); }} 
@@ -205,7 +257,6 @@ export default function ItemMaster() {
             <div style={{ fontSize: '28px', fontWeight: '700', color: '#1e293b' }}>{totalItems}</div>
           </div>
         </div>
-
         <div style={{ background: 'white', borderRadius: '20px', padding: '20px', display: 'flex', alignItems: 'center', gap: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', border: '1px solid #e2e8f0' }}>
           <div style={{ width: '50px', height: '50px', borderRadius: '16px', background: 'linear-gradient(135deg, #10b98120 0%, #05966920 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <i className="fas fa-rupee-sign" style={{ fontSize: '24px', color: '#10b981' }}></i>
@@ -215,7 +266,6 @@ export default function ItemMaster() {
             <div style={{ fontSize: '28px', fontWeight: '700', color: '#1e293b' }}>₹{totalStockValue.toLocaleString()}</div>
           </div>
         </div>
-
         <div style={{ background: 'white', borderRadius: '20px', padding: '20px', display: 'flex', alignItems: 'center', gap: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', border: '1px solid #e2e8f0' }}>
           <div style={{ width: '50px', height: '50px', borderRadius: '16px', background: 'linear-gradient(135deg, #f59e0b20 0%, #d9770620 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <i className="fas fa-exclamation-triangle" style={{ fontSize: '24px', color: '#f59e0b' }}></i>
@@ -229,7 +279,7 @@ export default function ItemMaster() {
 
       {/* Form Section */}
       {showForm && (
-        <div style={{ background: 'white', borderRadius: '24px', marginBottom: '32px', overflow: 'hidden', boxShadow: '0 10px 40px rgba(0,0,0,0.08)', border: '1px solid #e2e8f0' }}>
+        <div style={{ background: 'white', borderRadius: '24px', marginBottom: '32px', overflow: 'hidden', boxShadow: '0 10px 40px rgba(0,0,0,0.08)', border: '1px solid #e2e8f0', animation: 'fadeIn 0.3s ease' }}>
           <div style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', padding: '20px 28px' }}>
             <h3 style={{ margin: 0, color: 'white', fontSize: '18px' }}>
               <i className="fas fa-box"></i> {editId ? 'Edit Item' : 'Add New Item'}
@@ -245,44 +295,44 @@ export default function ItemMaster() {
               </h4>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
                 <div>
-                  <label style={{ fontWeight: '600', marginBottom: '8px', display: 'block', color: '#334155' }}>Item Name *</label>
-                  <input type="text" name="name" value={form.name} onChange={handleChange} placeholder="Enter product name" style={{ width: '100%', padding: '12px 16px', border: '2px solid #e2e8f0', borderRadius: '12px', fontSize: '14px' }} required />
+                  <label style={labelStyle}>Item Name *</label>
+                  <input type="text" name="name" value={form.name} onChange={handleChange} placeholder="Enter product name" style={inputStyle} required />
                 </div>
                 <div>
-                  <label style={{ fontWeight: '600', marginBottom: '8px', display: 'block', color: '#334155' }}>SKU *</label>
-                  <input type="text" name="sku" value={form.sku} onChange={handleChange} placeholder="Unique product code" style={{ width: '100%', padding: '12px 16px', border: '2px solid #e2e8f0', borderRadius: '12px', fontSize: '14px' }} required disabled={editId !== null} />
+                  <label style={labelStyle}>SKU *</label>
+                  <input type="text" name="sku" value={form.sku} onChange={handleChange} placeholder="Unique product code" style={inputStyle} required disabled={editId !== null} />
                 </div>
                 <div>
-                  <label style={{ fontWeight: '600', marginBottom: '8px', display: 'block', color: '#334155' }}>Barcode</label>
-                  <input type="text" name="barcode" value={form.barcode} onChange={handleChange} placeholder="Optional" style={{ width: '100%', padding: '12px 16px', border: '2px solid #e2e8f0', borderRadius: '12px', fontSize: '14px' }} />
+                  <label style={labelStyle}>Barcode</label>
+                  <input type="text" name="barcode" value={form.barcode} onChange={handleChange} placeholder="Optional" style={inputStyle} />
                 </div>
                 <div>
-                  <label style={{ fontWeight: '600', marginBottom: '8px', display: 'block', color: '#334155' }}>Category</label>
-                  <select name="category" value={form.category} onChange={handleChange} style={{ width: '100%', padding: '12px 16px', border: '2px solid #e2e8f0', borderRadius: '12px', fontSize: '14px', background: 'white' }}>
+                  <label style={labelStyle}>Category</label>
+                  <select name="category" value={form.category} onChange={handleChange} style={{ ...inputStyle, background: 'white' }}>
                     <option value="">Select Category</option>
                     {categories.map(c => <option key={c}>{c}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label style={{ fontWeight: '600', marginBottom: '8px', display: 'block', color: '#334155' }}>Brand</label>
-                  <select name="brand" value={form.brand} onChange={handleChange} style={{ width: '100%', padding: '12px 16px', border: '2px solid #e2e8f0', borderRadius: '12px', fontSize: '14px', background: 'white' }}>
+                  <label style={labelStyle}>Brand</label>
+                  <select name="brand" value={form.brand} onChange={handleChange} style={{ ...inputStyle, background: 'white' }}>
                     <option value="">Select Brand</option>
                     {brands.map(b => <option key={b}>{b}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label style={{ fontWeight: '600', marginBottom: '8px', display: 'block', color: '#334155' }}>Base Unit</label>
-                  <select name="unit" value={form.unit} onChange={handleChange} style={{ width: '100%', padding: '12px 16px', border: '2px solid #e2e8f0', borderRadius: '12px', fontSize: '14px', background: 'white' }}>
+                  <label style={labelStyle}>Base Unit</label>
+                  <select name="unit" value={form.unit} onChange={handleChange} style={{ ...inputStyle, background: 'white' }}>
                     {units.map(u => <option key={u}>{u}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label style={{ fontWeight: '600', marginBottom: '8px', display: 'block', color: '#334155' }}>HSN/SAC Code</label>
-                  <input type="text" name="hsnCode" value={form.hsnCode} onChange={handleChange} placeholder="e.g., 84713000" style={{ width: '100%', padding: '12px 16px', border: '2px solid #e2e8f0', borderRadius: '12px', fontSize: '14px' }} />
+                  <label style={labelStyle}>HSN/SAC Code</label>
+                  <input type="text" name="hsnCode" value={form.hsnCode} onChange={handleChange} placeholder="e.g., 84713000" style={inputStyle} />
                 </div>
                 <div>
-                  <label style={{ fontWeight: '600', marginBottom: '8px', display: 'block', color: '#334155' }}>GST Rate (%)</label>
-                  <select name="gstRate" value={form.gstRate} onChange={handleChange} style={{ width: '100%', padding: '12px 16px', border: '2px solid #e2e8f0', borderRadius: '12px', fontSize: '14px' }}>
+                  <label style={labelStyle}>GST Rate (%)</label>
+                  <select name="gstRate" value={form.gstRate} onChange={handleChange} style={{ ...inputStyle, background: 'white' }}>
                     <option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option>
                   </select>
                 </div>
@@ -296,30 +346,63 @@ export default function ItemMaster() {
               </h4>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
                 <div>
-                  <label style={{ fontWeight: '600', marginBottom: '8px', display: 'block', color: '#334155' }}>Selling Price (₹) *</label>
-                  <input type="number" name="price" value={form.price} onChange={handleChange} step="0.01" style={{ width: '100%', padding: '12px 16px', border: '2px solid #e2e8f0', borderRadius: '12px', fontSize: '14px' }} required />
+                  <label style={labelStyle}>Selling Price (₹) *</label>
+                  <input type="number" name="price" value={form.price} onChange={handleChange} step="0.01" style={inputStyle} required />
                 </div>
                 <div>
-                  <label style={{ fontWeight: '600', marginBottom: '8px', display: 'block', color: '#334155' }}>Cost Price (₹)</label>
-                  <input type="number" name="cost" value={form.cost} onChange={handleChange} step="0.01" style={{ width: '100%', padding: '12px 16px', border: '2px solid #e2e8f0', borderRadius: '12px', fontSize: '14px' }} />
+                  <label style={labelStyle}>Cost Price (₹)</label>
+                  <input type="number" name="cost" value={form.cost} onChange={handleChange} step="0.01" style={inputStyle} />
                 </div>
                 <div>
-                  <label style={{ fontWeight: '600', marginBottom: '8px', display: 'block', color: '#334155' }}>Opening Stock</label>
-                  <input type="number" name="openingStock" value={form.openingStock} onChange={handleChange} step="any" style={{ width: '100%', padding: '12px 16px', border: '2px solid #e2e8f0', borderRadius: '12px', fontSize: '14px' }} />
+                  <label style={labelStyle}>Opening Stock</label>
+                  <input type="number" name="openingStock" value={form.openingStock} onChange={handleChange} step="any" style={inputStyle} />
                 </div>
                 <div>
-                  <label style={{ fontWeight: '600', marginBottom: '8px', display: 'block', color: '#334155' }}>Reorder Level</label>
-                  <input type="number" name="reorderLevel" value={form.reorderLevel} onChange={handleChange} step="any" placeholder="Alert when stock below" style={{ width: '100%', padding: '12px 16px', border: '2px solid #e2e8f0', borderRadius: '12px', fontSize: '14px' }} />
+                  <label style={labelStyle}>Reorder Level</label>
+                  <input type="number" name="reorderLevel" value={form.reorderLevel} onChange={handleChange} step="any" placeholder="Alert when stock below" style={inputStyle} />
                 </div>
                 <div>
-                  <label style={{ fontWeight: '600', marginBottom: '8px', display: 'block', color: '#334155' }}>Warehouse Location</label>
-                  <input type="text" name="location" value={form.location} onChange={handleChange} style={{ width: '100%', padding: '12px 16px', border: '2px solid #e2e8f0', borderRadius: '12px', fontSize: '14px' }} />
+                  <label style={labelStyle}>Warehouse Location</label>
+                  <input type="text" name="location" value={form.location} onChange={handleChange} style={inputStyle} />
                 </div>
                 <div>
-                  <label style={{ fontWeight: '600', marginBottom: '8px', display: 'block', color: '#334155' }}>Status</label>
-                  <select name="status" value={form.status} onChange={handleChange} style={{ width: '100%', padding: '12px 16px', border: '2px solid #e2e8f0', borderRadius: '12px', fontSize: '14px' }}>
+                  <label style={labelStyle}>Status</label>
+                  <select name="status" value={form.status} onChange={handleChange} style={{ ...inputStyle, background: 'white' }}>
                     <option>Active</option><option>Inactive</option><option>Discontinued</option>
                   </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Product Image */}
+            <div style={{ marginBottom: '28px' }}>
+              <h4 style={{ fontSize: '15px', color: '#667eea', marginBottom: '16px', borderBottom: '2px solid #e2e8f0', paddingBottom: '8px' }}>
+                <i className="fas fa-image"></i> Product Image
+              </h4>
+              <div style={{ display: 'flex', gap: '20px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                <div>
+                  {imagePreview ? (
+                    <div style={{ position: 'relative', display: 'inline-block' }}>
+                      <img src={imagePreview} alt="Preview" style={{ width: '150px', height: '150px', objectFit: 'cover', borderRadius: '12px', border: '2px solid #e2e8f0' }} />
+                      <button
+                        type="button"
+                        onClick={() => { setImagePreview(null); setForm({ ...form, image: "" }); }}
+                        style={{ position: 'absolute', top: '-8px', right: '-8px', background: '#ef4444', color: 'white', border: 'none', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ) : (
+                    <div style={{ width: '150px', height: '150px', border: '2px dashed #e2e8f0', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', background: '#f8fafc' }}>
+                      <i className="fas fa-cloud-upload-alt" style={{ fontSize: '32px', color: '#94a3b8' }}></i>
+                      <p style={{ fontSize: '11px', color: '#94a3b8', marginTop: '8px' }}>No Image</p>
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <label style={labelStyle}>Upload Product Image</label>
+                  <input type="file" accept="image/*" onChange={handleImageChange} style={{ ...inputStyle, padding: '10px' }} />
+                  <p style={{ fontSize: '11px', color: '#64748b', marginTop: '5px' }}>Supported formats: JPG, PNG, GIF. Max size: 5MB</p>
                 </div>
               </div>
             </div>
@@ -328,7 +411,9 @@ export default function ItemMaster() {
             <div style={{ marginBottom: '24px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                 <h4 style={{ fontSize: '15px', color: '#667eea', margin: 0 }}><i className="fas fa-code-branch"></i> Variants & Unit Conversion</h4>
-                <button type="button" onClick={addVariant} style={{ background: '#8b5cf6', border: 'none', padding: '6px 12px', borderRadius: '8px', color: 'white', cursor: 'pointer', fontSize: '12px' }}>+ Add Variant</button>
+                <button type="button" onClick={addVariant} style={{ background: '#8b5cf6', border: 'none', padding: '8px 16px', borderRadius: '8px', color: 'white', cursor: 'pointer', fontSize: '12px', fontWeight: '500' }}>
+                  <i className="fas fa-plus"></i> Add Variant
+                </button>
               </div>
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -338,17 +423,36 @@ export default function ItemMaster() {
                       <th style={{ padding: '10px', textAlign: 'left', fontSize: '12px' }}>Conversion Factor</th>
                       <th style={{ padding: '10px', textAlign: 'left', fontSize: '12px' }}>Unit</th>
                       <th style={{ padding: '10px', textAlign: 'left', fontSize: '12px' }}>Price</th>
+                      <th style={{ padding: '10px', textAlign: 'left', fontSize: '12px' }}>Image</th>
                       <th style={{ padding: '10px', textAlign: 'center', fontSize: '12px' }}></th>
                     </tr>
                   </thead>
                   <tbody>
                     {form.variants.map((variant, idx) => (
                       <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '8px' }}><input type="text" value={variant.variantName} onChange={(e) => handleVariantChange(idx, 'variantName', e.target.value)} placeholder="e.g., Pack of 6" style={{ width: '100%', padding: '8px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }} /></td>
-                        <td style={{ padding: '8px' }}><input type="number" step="any" value={variant.conversionFactor} onChange={(e) => handleVariantChange(idx, 'conversionFactor', parseFloat(e.target.value) || 1)} style={{ width: '100px', padding: '8px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }} /></td>
-                        <td style={{ padding: '8px' }}><input type="text" value={variant.variantUnit} onChange={(e) => handleVariantChange(idx, 'variantUnit', e.target.value)} placeholder="Unit" style={{ width: '100px', padding: '8px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }} /></td>
-                        <td style={{ padding: '8px' }}><input type="number" step="0.01" value={variant.variantPrice} onChange={(e) => handleVariantChange(idx, 'variantPrice', e.target.value)} placeholder="Optional" style={{ width: '100px', padding: '8px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }} /></td>
-                        <td style={{ padding: '8px', textAlign: 'center' }}>{form.variants.length > 1 && <button type="button" onClick={() => removeVariant(idx)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444' }}>🗑️</button>}</td>
+                        <td style={{ padding: '8px' }}>
+                          <input type="text" value={variant.variantName} onChange={(e) => handleVariantChange(idx, 'variantName', e.target.value)} placeholder="e.g., Pack of 6" style={{ width: '100%', padding: '8px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }} />
+                        </td>
+                        <td style={{ padding: '8px' }}>
+                          <input type="number" step="any" value={variant.conversionFactor} onChange={(e) => handleVariantChange(idx, 'conversionFactor', parseFloat(e.target.value) || 1)} style={{ width: '100px', padding: '8px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }} />
+                        </td>
+                        <td style={{ padding: '8px' }}>
+                          <input type="text" value={variant.variantUnit} onChange={(e) => handleVariantChange(idx, 'variantUnit', e.target.value)} placeholder="Unit" style={{ width: '100px', padding: '8px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }} />
+                        </td>
+                        <td style={{ padding: '8px' }}>
+                          <input type="number" step="0.01" value={variant.variantPrice} onChange={(e) => handleVariantChange(idx, 'variantPrice', e.target.value)} placeholder="Optional" style={{ width: '100px', padding: '8px', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '12px' }} />
+                        </td>
+                        <td style={{ padding: '8px' }}>
+                          <input type="file" accept="image/*" onChange={(e) => handleVariantImageChange(idx, e)} style={{ fontSize: '11px' }} />
+                          {variant.variantImage && <img src={variant.variantImage} alt="variant" style={{ width: '30px', height: '30px', objectFit: 'cover', borderRadius: '4px', marginTop: '4px' }} />}
+                        </td>
+                        <td style={{ padding: '8px', textAlign: 'center' }}>
+                          {form.variants.length > 1 && (
+                            <button type="button" onClick={() => removeVariant(idx)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', fontSize: '16px' }}>
+                              <i className="fas fa-trash"></i>
+                            </button>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -357,8 +461,8 @@ export default function ItemMaster() {
             </div>
 
             <div>
-              <label style={{ fontWeight: '600', marginBottom: '8px', display: 'block', color: '#334155' }}>Description</label>
-              <textarea name="description" rows="3" value={form.description} onChange={handleChange} placeholder="Product description, specifications..." style={{ width: '100%', padding: '12px 16px', border: '2px solid #e2e8f0', borderRadius: '12px', fontSize: '14px', fontFamily: 'inherit' }} />
+              <label style={labelStyle}>Description</label>
+              <textarea name="description" rows="3" value={form.description} onChange={handleChange} placeholder="Product description, specifications..." style={{ ...inputStyle, fontFamily: 'inherit', resize: 'vertical' }} />
             </div>
 
             <div style={{ display: 'flex', gap: '12px', marginTop: '24px', paddingTop: '20px', borderTop: '1px solid #e2e8f0' }}>
@@ -396,6 +500,7 @@ export default function ItemMaster() {
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+                <th style={{ padding: '16px', textAlign: 'left', fontSize: '13px', fontWeight: '600', color: '#475569' }}>Image</th>
                 <th style={{ padding: '16px', textAlign: 'left', fontSize: '13px', fontWeight: '600', color: '#475569' }}>Item</th>
                 <th style={{ padding: '16px', textAlign: 'left', fontSize: '13px', fontWeight: '600', color: '#475569' }}>SKU</th>
                 <th style={{ padding: '16px', textAlign: 'right', fontSize: '13px', fontWeight: '600', color: '#475569' }}>Price</th>
@@ -408,7 +513,7 @@ export default function ItemMaster() {
             <tbody>
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan="7" style={{ padding: '60px', textAlign: 'center', color: '#94a3b8' }}>
+                  <td colSpan="8" style={{ padding: '60px', textAlign: 'center', color: '#94a3b8' }}>
                     <i className="fas fa-box-open" style={{ fontSize: '48px', marginBottom: '16px', display: 'block', opacity: 0.5 }}></i>
                     No items found. Click "Add New Item" to get started.
                   </td>
@@ -416,6 +521,15 @@ export default function ItemMaster() {
               ) : (
                 filteredItems.map((item) => (
                   <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9', transition: 'background 0.2s' }} onMouseEnter={e => e.currentTarget.style.background = '#fafbff'} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                    <td style={{ padding: '16px' }}>
+                      {item.image ? (
+                        <img src={item.image} alt={item.name} style={{ width: '50px', height: '50px', objectFit: 'cover', borderRadius: '8px' }} />
+                      ) : (
+                        <div style={{ width: '50px', height: '50px', background: '#f1f5f9', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <i className="fas fa-box" style={{ color: '#94a3b8', fontSize: '20px' }}></i>
+                        </div>
+                      )}
+                    </td>
                     <td style={{ padding: '16px' }}>
                       <div style={{ fontWeight: '600', color: '#1e293b' }}>{item.name}</div>
                       <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px' }}>{item.category || 'Uncategorized'} • {item.brand || 'No brand'}</div>
@@ -454,6 +568,17 @@ export default function ItemMaster() {
           </table>
         </div>
       </div>
+
+      <style>{`
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(-10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        input:focus, select:focus, textarea:focus {
+          border-color: #667eea !important;
+          box-shadow: 0 0 0 3px rgba(102,126,234,0.1) !important;
+        }
+      `}</style>
     </div>
   );
 }

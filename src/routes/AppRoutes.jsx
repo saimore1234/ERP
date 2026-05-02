@@ -4,6 +4,7 @@ import { Routes, Route } from "react-router-dom";
 import Dashboard from "../pages/Dashboard";
 
 // 🔥 MASTERS
+import CompanyMaster from "../pages/masters/Company/CompanyMaster";
 import ItemMaster from "../pages/masters/Item/ItemMaster";
 import CustomerMaster from "../pages/masters/Customer/CustomerMaster";
 import SupplierMaster from "../pages/masters/Supplier/SupplierMaster";
@@ -39,6 +40,12 @@ import Warehouse from "../pages/stock/Warehouse";
 import StockEntry from "../pages/stock/StockEntry";
 import StockLedger from "../pages/stock/StockLedger";
 
+// Manufacturing
+import BOM from "../pages/manufacturing/BOM";
+import Operation from "../pages/manufacturing/Operation";
+import WorkOrder from "../pages/manufacturing/WorkOrder";
+import ProductionEntry from "../pages/manufacturing/ProductionEntry";
+
 // Admin
 import CreateUser from "../pages/Admin/CreateUser";
 
@@ -54,6 +61,7 @@ export default function AppRoutes() {
       <Route path="/dashboard" element={<Dashboard />} />
 
       {/* 🔥 MASTERS */}
+      <Route path="/masters/Company" element={<CompanyMaster />} />
       <Route path="/masters/item" element={<ItemMaster />} />
       <Route path="/masters/customer" element={<CustomerMaster />} />
       <Route path="/masters/supplier" element={<SupplierMaster />} />
@@ -97,6 +105,12 @@ export default function AppRoutes() {
       <Route path="/stock/warehouse" element={<Warehouse />} />
       <Route path="/stock/entry" element={<StockEntry />} />
       <Route path="/stock/ledger" element={<StockLedger />} />
+
+      {/* Manufacturing */}
+      <Route path="/manufacturing/bom" element={<BOM />} />
+      <Route path="/manufacturing/operation" element={<Operation />} />
+      <Route path="/manufacturing/work-order" element={<WorkOrder />} />
+      <Route path="/manufacturing/production-entry" element={<ProductionEntry />} />
 
       {/* Admin */}
       <Route path="/admin/users" element={<CreateUser />} />

@@ -1,4 +1,4 @@
-/* src/components/layout/Sidebar.jsx - COMPLETE UPDATED VERSION */
+/* src/components/layout/Sidebar.jsx - COMPLETE WITH MANUFACTURING MODULES */
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
@@ -38,7 +38,17 @@ import {
   Banknote,
   FileCheck,
   ListChecks,
-  Layers
+  Layers,
+  ShoppingBag,
+  Factory,
+  Cpu,
+  Settings2,
+  Layers2,
+  Cog,
+  Workflow,
+  TruckIcon,
+  PackageCheck,
+  ClipboardCheck
 } from "lucide-react";
 
 export default function Sidebar({ collapsed, setCollapsed }) {
@@ -52,6 +62,7 @@ export default function Sidebar({ collapsed, setCollapsed }) {
     sales: false,
     purchase: false,
     stock: false,
+    manufacturing: false,
     admin: false,
     reports: false,
   });
@@ -120,6 +131,12 @@ export default function Sidebar({ collapsed, setCollapsed }) {
           {!collapsed && <span>Dashboard</span>}
         </Link>
 
+        {/* POS - Point of Sale */}
+        <Link to="/pos" className={linkClass("/pos")}>
+          <ShoppingBag size={18} />
+          {!collapsed && <span>POS</span>}
+        </Link>
+
         {/* MASTERS SECTION */}
         {role === "Admin" && (
           <div className="space-y-1">
@@ -139,6 +156,10 @@ export default function Sidebar({ collapsed, setCollapsed }) {
                 <Link to="/masters/item" className={linkClass("/masters/item")}>
                   <Boxes size={16} />
                   <span>Item Master</span>
+                </Link>
+                <Link to="/masters/company-master" className={linkClass("/masters/company-master")}>
+                  <Building2 size={16} />
+                  <span>Company Master</span>
                 </Link>
                 <Link to="/masters/item-group" className={linkClass("/masters/item-group")}>
                   <FolderTree size={16} />
@@ -173,7 +194,7 @@ export default function Sidebar({ collapsed, setCollapsed }) {
           </div>
         )}
 
-        {/* ACCOUNTING SECTION - UPDATED WITH ALL ACCOUNTING MODULES */}
+        {/* ACCOUNTING SECTION */}
         {(role === "Admin" || role === "Accountant") && (
           <div className="space-y-1">
             <div
@@ -296,7 +317,7 @@ export default function Sidebar({ collapsed, setCollapsed }) {
                   <span>Purchase Bill</span>
                 </Link>
                 <Link to="/purchase/goods-receipt" className={linkClass("/purchase/goods-receipt")}>
-                  <Package size={16} />
+                  <PackageCheck size={16} />
                   <span>Goods Receipt</span>
                 </Link>
                 <Link to="/purchase/payment" className={linkClass("/purchase/payment")}>
@@ -345,6 +366,43 @@ export default function Sidebar({ collapsed, setCollapsed }) {
           </div>
         )}
 
+        {/* MANUFACTURING SECTION */}
+        {(role === "Admin" || role === "Manufacturing") && (
+          <div className="space-y-1">
+            <div
+              onClick={() => toggle("manufacturing")}
+              className={moduleHeaderClass(open.manufacturing)}
+            >
+              <div className="flex items-center gap-3">
+                <Factory size={18} />
+                {!collapsed && <span>Manufacturing</span>}
+              </div>
+              {!collapsed && (open.manufacturing ? <ChevronDown size={16} /> : <ChevronRight size={16} />)}
+            </div>
+
+            {open.manufacturing && !collapsed && (
+              <div className="ml-4 space-y-1 border-l-2 border-gray-800 pl-3">
+                <Link to="/manufacturing/bom" className={linkClass("/manufacturing/bom")}>
+                  <Cpu size={16} />
+                  <span>Bill of Materials</span>
+                </Link>
+                <Link to="/manufacturing/operation" className={linkClass("/manufacturing/operation")}>
+                  <Settings2 size={16} />
+                  <span>Operations</span>
+                </Link>
+                <Link to="/manufacturing/work-order" className={linkClass("/manufacturing/work-order")}>
+                  <ClipboardCheck size={16} />
+                  <span>Work Orders</span>
+                </Link>
+                <Link to="/manufacturing/production-entry" className={linkClass("/manufacturing/production-entry")}>
+                  <Factory size={16} />
+                  <span>Production Entry</span>
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* REPORTS SECTION */}
         {(role === "Admin" || role === "Accountant") && (
           <div className="space-y-1">
@@ -380,6 +438,10 @@ export default function Sidebar({ collapsed, setCollapsed }) {
                 <Link to="/reports/tax" className={linkClass("/reports/tax")}>
                   <FileCheck size={16} />
                   <span>Tax Report</span>
+                </Link>
+                <Link to="/reports/production" className={linkClass("/reports/production")}>
+                  <Factory size={16} />
+                  <span>Production Report</span>
                 </Link>
               </div>
             )}
@@ -435,7 +497,7 @@ export default function Sidebar({ collapsed, setCollapsed }) {
             <div className="flex items-center gap-3 mb-3">
               <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
                 <span className="text-white text-sm font-bold">
-                  {role === "Admin" ? "A" : role === "Accountant" ? "Ac" : role === "Sales" ? "S" : role === "Purchase" ? "P" : "U"}
+                  {role === "Admin" ? "A" : role === "Accountant" ? "Ac" : role === "Sales" ? "S" : role === "Purchase" ? "P" : role === "Manufacturing" ? "M" : "U"}
                 </span>
               </div>
               <div className="flex-1">
@@ -444,7 +506,8 @@ export default function Sidebar({ collapsed, setCollapsed }) {
                   {role === "Admin" ? "Administrator" : 
                    role === "Accountant" ? "Finance Team" : 
                    role === "Sales" ? "Sales Team" :
-                   role === "Purchase" ? "Purchase Team" : "User"}
+                   role === "Purchase" ? "Purchase Team" :
+                   role === "Manufacturing" ? "Production Team" : "User"}
                 </p>
               </div>
             </div>
